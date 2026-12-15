@@ -1,0 +1,4 @@
+Name=SplitDesk
+Publisher=Chandan Kumar Yadav
+Description=Separate virtual desktops for each display, with macOS-style gestures
+Website=https://github.com/ChandanYdv0402/SplitDesk

@@ -1,0 +1,20 @@
+# build output
+build/
+dist/
+*.exe
+*.pdb
+
+# developer-only launch helpers
+Start-SplitDesk.ps1
+Uninstall-SplitDesk.ps1
+
+# media: keep the film (720p), its poster and the renderer; skip renders and experiments
+media/*.mp4
+!media/SplitDesk-film-720p.mp4
+media/*preview*.png
+media/*contact-sheet*.png
+media/SplitDesk-poster.png
+media/SplitDesk-funky-poster.png
+media/make_funky_video.py
+__pycache__/
+*.tmp.mp4
