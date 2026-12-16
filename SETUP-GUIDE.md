@@ -5,8 +5,8 @@
 SplitDesk gives **every display its own virtual desktops** on Windows 10 and 11, like Spaces on a Mac.
 Swipe on one screen and only that screen changes; the other one stays put.
 
-This guide takes about **5 minutes**. Want the 48-second version first? Watch
-[the SplitDesk film](media/SplitDesk-film-720p.mp4).
+This guide takes about **5 minutes**. Prefer to watch? The
+[80-second setup tutorial](media/SplitDesk-setup-tutorial-720p.mp4) shows every step.
 
 ---
 

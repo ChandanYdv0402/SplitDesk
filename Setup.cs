@@ -364,9 +364,8 @@ namespace SplitDesk
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScaleDimensions = new SizeF(96F, 96F);
-            ClientSize = new Size(520, 330);
+            AutoScaleMode = AutoScaleMode.None; // scaled for the display's DPI in ScaleForDpi()
+            ClientSize = new Size(560, 330);
             Font = new Font("Segoe UI", 9F);
             BackColor = Color.White;
             try
@@ -393,13 +392,13 @@ namespace SplitDesk
                     ? "This removes SplitDesk from your PC. Any windows hidden on other desktops are shown again,\nand your previous touchpad gestures are restored."
                     : "Separate virtual desktops for each display, with macOS-style gestures.\n\nInstalls for your user account only (no administrator rights needed) to:\n" + o.InstallDir,
                 Location = new Point(26, 62),
-                Size = new Size(470, 90)
+                Size = new Size(510, 90)
             };
             bool hasTouchpad = TouchpadGestures.HasPrecisionTouchpad();
             autostart = new CheckBox { Text = "Start SplitDesk when I sign in to Windows", Checked = o.Autostart, Location = new Point(28, 160), AutoSize = true };
             gestures = new CheckBox
             {
-                Text = hasTouchpad ? "Use 3- and 4-finger touchpad swipes for SplitDesk (your current gestures are saved)"
+                Text = hasTouchpad ? "Use 3- and 4-finger swipes for SplitDesk (your current gestures are saved)"
                     : "Touchpad swipes (no precision touchpad found)",
                 Checked = o.Gestures && hasTouchpad,
                 Enabled = hasTouchpad,
@@ -407,14 +406,14 @@ namespace SplitDesk
                 AutoSize = true
             };
             launch = new CheckBox { Text = "Start SplitDesk when setup finishes", Checked = o.Launch, Location = new Point(28, 212), AutoSize = true };
-            status = new Label { Location = new Point(26, 250), Size = new Size(470, 22), ForeColor = Color.DimGray };
+            status = new Label { Location = new Point(26, 250), Size = new Size(510, 22), ForeColor = Color.DimGray };
             primary = new Button
             {
                 Text = o.Uninstall ? "Uninstall" : installed != null ? "Update" : "Install",
-                Location = new Point(316, 284),
+                Location = new Point(356, 284),
                 Size = new Size(92, 30)
             };
-            cancel = new Button { Text = "Cancel", Location = new Point(414, 284), Size = new Size(92, 30) };
+            cancel = new Button { Text = "Cancel", Location = new Point(454, 284), Size = new Size(92, 30) };
             primary.Click += (s, e) => Run();
             cancel.Click += (s, e) => Close();
             AcceptButton = primary;
@@ -423,6 +422,31 @@ namespace SplitDesk
             if (!o.Uninstall)
             {
                 Controls.AddRange(new Control[] { autostart, gestures, launch });
+            }
+            ScaleForDpi();
+        }
+
+        // Fonts are in points and already follow the display scaling; positions and sizes are in
+        // pixels, so scale them by the same factor (e.g. 1.5 at 150 %) to keep the layout intact.
+        void ScaleForDpi()
+        {
+            float s;
+            using (Graphics g = CreateGraphics())
+            {
+                s = g.DpiX / 96f;
+            }
+            if (Math.Abs(s - 1f) < 0.01f)
+            {
+                return;
+            }
+            ClientSize = new Size((int)(ClientSize.Width * s), (int)(ClientSize.Height * s));
+            foreach (Control c in Controls)
+            {
+                c.Location = new Point((int)(c.Left * s), (int)(c.Top * s));
+                if (!c.AutoSize)
+                {
+                    c.Size = new Size((int)(c.Width * s), (int)(c.Height * s));
+                }
             }
         }
 

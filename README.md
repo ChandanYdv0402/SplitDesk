@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="media/SplitDesk-film-720p.mp4">Watch the 48-second film</a> &nbsp;·&nbsp;
+  <a href="media/SplitDesk-film-720p.mp4">Watch the film</a> &nbsp;·&nbsp;
+  <a href="media/SplitDesk-setup-tutorial-720p.mp4">Setup tutorial (video)</a> &nbsp;·&nbsp;
   <a href="SETUP-GUIDE.md">Setup guide</a> &nbsp;·&nbsp;
   <a href="https://github.com/ChandanYdv0402/SplitDesk/releases">Download</a>
 </p>
@@ -41,8 +42,9 @@ swipes or keyboard shortcuts, with smooth macOS-style animations.
 2. Run it and keep the default options.
 3. Look for the SplitDesk icon next to the clock.
 
-The [setup guide](SETUP-GUIDE.md) covers everything else: Windows warnings for new apps, touchpad
-setup, settings, troubleshooting and uninstalling.
+Prefer to watch? The [80-second setup tutorial](media/SplitDesk-setup-tutorial-720p.mp4) walks through
+every step. The [setup guide](SETUP-GUIDE.md) covers everything else: Windows warnings for new apps,
+touchpad setup, settings, troubleshooting and uninstalling.
 
 ## Shortcuts
 
@@ -78,7 +80,7 @@ See [SHIPPING.md](SHIPPING.md) for code signing and the release checklist.
 | `SplitDesk.Overview.cs` | Overview of every display |
 | `SplitDesk.Gestures.cs` | Touchpad swipe setup and restore |
 | `Setup.cs` | Installer and uninstaller |
-| `media/make_polished_video.py` | Renders the product film (Python, Pillow, numpy, PyAV) |
+| `media/film/` | Renders the product film and the setup tutorial (Python, Pillow, numpy, PyAV) |
 
 ## How it works
 
