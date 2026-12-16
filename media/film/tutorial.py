@@ -637,15 +637,19 @@ def device_stage(frame, t, alpha):
 # ================================================================================ chrome: header + progress
 def header(frame, t):
     for start, end, num, title, sub in CHAPTERS:
-        vis = window(t, start + 0.1, end, 0.5, 0.35)
-        if vis <= 0:
+        if not (start <= t <= end + 0.6):
             continue
+        tin = t - start - 0.1
+        tout = t - (end - 0.45)
+        pop = ui.spring_out(tin / 0.6, 0.6) if tin > 0 else 0
+        vis_badge = clamp(tin / 0.15) * (1 - clamp(tout / 0.3))
         badge = ui.rounded((52, 52), 26, ACCENT + (255,))
-        rise = (1 - ease_out((t - start - 0.1) / 0.7)) * 16
-        put(frame, badge, 326, 104 + rise, vis)
-        put(frame, text_img(str(num), 28, 650, WHITE), 326, 104 + rise, vis)
-        put(frame, text_img(title, 46, 650), 368, 102 + rise, vis, anchor="left")
-        put(frame, text_img(sub, 27, 400, INK2), 300, 162 + rise * 1.2, window(t, start + 0.3, end, 0.5, 0.35), anchor="left")
+        put(frame, badge, 326, 104, vis_badge, 0.5 + 0.5 * pop)
+        put(frame, text_img(str(num), 28, 650, WHITE), 326, 104, vis_badge, 0.5 + 0.5 * pop)
+        ui.kinetic(frame, title, 46, 368, 104, tin - 0.08, tout if tout > 0 else None, 650, anchor="left", stagger=0.05, dur=0.6)
+        vis = clamp((tin - 0.3) / 0.4) * (1 - clamp(tout / 0.3))
+        rise = (1 - ease_out((tin - 0.3) / 0.6)) * 12
+        put(frame, text_img(sub, 27, 400, INK2), 300, 162 + rise, vis, anchor="left")
 
 
 def progress_bar(frame, t):
@@ -675,26 +679,31 @@ LOGO = ui.logo(150)
 
 
 def intro(frame, t):
-    vis = window(t, 0.3, 3.9, 0.6, 0.45)
-    put(frame, LOGO, W / 2, 380, vis, 0.88 + 0.12 * spring(clamp((t - 0.3) / 0.8)))
-    reveal(frame, "Set up SplitDesk", 96, W / 2, 560, t - 0.5, window(t, 0.5, 3.9, 0.6, 0.45), 650)
-    reveal(frame, "in about a minute.", 40, W / 2, 660, t - 0.9, window(t, 0.9, 3.9, 0.6, 0.45), 400, INK2)
+    if t > 4.2:
+        return
+    p = ui.spring_out((t - 0.2) / 0.6) if t > 0.2 else 0
+    out = clamp((t - 3.5) / 0.4)
+    put(frame, LOGO, W / 2, 380, clamp((t - 0.2) / 0.15) * (1 - out), 0.6 + 0.4 * p)
+    ui.kinetic(frame, "Set up SplitDesk", 96, W / 2, 560, t - 0.35, (t - 3.4) if t > 3.4 else None, 680)
+    ui.kinetic(frame, "in under a minute.", 42, W / 2, 662, t - 0.9, (t - 3.45) if t > 3.45 else None, 400, color=INK2, stagger=0.04)
 
 
 def outro(frame, t):
     t0 = 74.4
     if t < t0:
         return
-    put(frame, LOGO, W / 2, 340, clamp((t - t0) / 0.5), 0.9 + 0.1 * spring(clamp((t - t0) / 0.8)))
-    reveal(frame, "You're all set.", 96, W / 2, 510, t - t0 - 0.1, clamp((t - t0 - 0.1) / 0.5), 650)
-    reveal(frame, "Full setup guide and help:", 34, W / 2, 610, t - t0 - 0.4, clamp((t - t0 - 0.4) / 0.5), 400, INK2)
-    vis = clamp((t - t0 - 0.7) / 0.5)
-    if vis > 0:
+    tl = t - t0
+    p = ui.spring_out(tl / 0.6)
+    put(frame, LOGO, W / 2, 340, clamp(tl / 0.15), 0.6 + 0.4 * p)
+    ui.kinetic(frame, "You're all set.", 96, W / 2, 510, tl - 0.15, None, 680)
+    ui.kinetic(frame, "Full setup guide and help:", 34, W / 2, 610, tl - 0.6, None, 400, color=INK2, stagger=0.035)
+    lt = tl - 1.0
+    if lt > 0:
+        q = ui.spring_out(lt / 0.6, 0.5)
         label = text_img("github.com/ChandanYdv0402/SplitDesk", 30, 600, WHITE)
         pw, ph = label.width + 70, 68
-        y = 700 + (1 - ease_out((t - t0 - 0.7) / 0.6)) * 14
-        put(frame, ui.rounded((pw, ph), ph / 2, ACCENT + (255,)), W / 2, y, vis)
-        put(frame, label, W / 2, y, vis)
+        put(frame, ui.rounded((pw, ph), ph / 2, ACCENT + (255,)), W / 2, 704 + (1 - q) * 16, clamp(lt / 0.2), 0.9 + 0.1 * q)
+        put(frame, label, W / 2, 704 + (1 - q) * 16, clamp(lt / 0.2))
 
 
 def big_screen(frame, t, alpha, content):
@@ -707,7 +716,7 @@ def big_screen(frame, t, alpha, content):
     ui.draw_monitor(frame, *SCREEN, content, alpha, stand=False)
 
 
-def render(t):
+def render_timeline(t):
     frame = ui.STAGE[int(t * FPS) % 3].copy()
     intro(frame, t)
     big_vis = max(window(t, 4.0, 30.2, 0.6, 0.4), window(t, 30.0, 39.2, 0.4, 0.4), window(t, 62.0, 74.2, 0.5, 0.45))
@@ -722,18 +731,42 @@ def render(t):
     header(frame, t)
     progress_bar(frame, t)
     outro(frame, t)
-    fade = smooth(t / 0.5) * (1 - smooth((t - (DURATION - 0.8)) / 0.8))
-    out = frame.convert("RGB")
+    return frame.convert("RGB")
+
+
+# ---- re-timing: (timeline seconds, film seconds) anchors per chapter boundary
+WARP = [(0, 0), (4.0, 2.4), (12.0, 7.4), (19.4, 12.2), (30.0, 18.8), (39.0, 24.4), (52.0, 33.0), (62.0, 39.6),
+        (74.0, 47.2), (80.0, 51.2)]
+DURATION_TIMELINE = DURATION
+DURATION = WARP[-1][1]
+
+
+def to_timeline(t):
+    for (a0, n0), (a1, n1) in zip(WARP, WARP[1:]):
+        if n0 <= t <= n1:
+            return a0 + (a1 - a0) * (t - n0) / (n1 - n0)
+    return WARP[-1][0]
+
+
+def to_film(old):
+    for (a0, n0), (a1, n1) in zip(WARP, WARP[1:]):
+        if a0 <= old <= a1:
+            return n0 + (n1 - n0) * (old - a0) / (a1 - a0)
+    return WARP[-1][1]
+
+
+def render(t):
+    out = render_timeline(to_timeline(t))
+    fade = smooth(t / 0.25) * (1 - smooth((t - (DURATION - 0.6)) / 0.6))
     if fade < 0.999:
         out = Image.eval(out, lambda c: int(255 - (255 - c) * fade))
     return out
 
 
 # ================================================================================ music
-BPM = 92
+BPM = 120
 BEAT = 60 / BPM
-BAR = 4 * BEAT
-CLICKS = [8.0, 11.2, 14.9, 18.1, 22.9, 26.7, 33.8, 69.8, 72.0]
+CLICKS = [8.0, 11.2, 14.9, 18.1, 22.9, 26.7, 33.8, 69.8, 72.0]     # timeline seconds
 
 
 def soundtrack():
@@ -741,53 +774,69 @@ def soundtrack():
     music = np.zeros((n, 2), np.float32)
     drums = np.zeros((n, 2), np.float32)
     fx = np.zeros((n, 2), np.float32)
-    chords = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]]   # Cmaj7 Am7 Fmaj7 G7sus-ish
+    chords = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]]
     roots = [48, 45, 41, 43]
-    bars = int(DURATION / BAR) + 1
-    for bar in range(bars):
-        t0 = bar * BAR
+    beats = int(DURATION / BEAT) + 2
+    groove_from, groove_to = to_film(4.0), to_film(74.4)
+    for beat in range(beats):
+        t0 = beat * BEAT
+        bar, pos = divmod(beat, 4)
         ch = chords[bar % 4]
-        for beat, length, vel in [(0, 2.2, 0.8), (2.5, 1.4, 0.55)]:
-            for i, m in enumerate(ch):
-                ui.place(music, t0 + beat * BEAT + i * 0.006, ui.tone_epiano(m, length + 0.8, vel * 0.05), 1.0, -0.3 + 0.6 * i / 3)
-        if 4.0 <= t0 < 74.0:
-            for i, idx in enumerate([0, 2, 1, 3, 2, 1, -1, 1]):
-                if idx >= 0:
-                    ui.place(music, t0 + i * BEAT / 2, ui.tone_pluck(ch[idx] + 12, 0.8, 0.032), 1.0, 0.3 if i % 2 else -0.3)
-            r = roots[bar % 4]
-            for step, length in [(0, 0.8), (2.5, 0.5)]:
-                tt = np.arange(int(length * SR)) / SR
-                s = np.sin(2 * np.pi * ui.hz(r) * tt) * (1 - np.exp(-tt * 200)) * np.minimum(1, (length - tt) / 0.05)
-                ui.place(music, t0 + step * BEAT, (s * 0.14).astype(np.float32))
-            for b in range(4):
-                if b in (0, 2):
-                    ui.place(drums, t0 + b * BEAT, ui.kick() * 0.28)
-                else:
-                    ui.place(drums, t0 + b * BEAT, ui.clap(int(t0 * 10 + b)) * 0.07, 1.0, 0.05)
-                for h in range(2):
-                    ui.place(drums, t0 + b * BEAT + h * BEAT / 2 + (0.03 if h else 0), ui.hat(int(t0 * 100 + b * 2 + h)) * (0.035 if h else 0.02), 1.0, 0.3)
-    music = music * 0.8 + np.stack([ui.reverb(music[:, 0], 2.0, 7), ui.reverb(music[:, 1], 2.0, 8)], axis=1) * 0.35
-    drums = drums + np.stack([ui.reverb(drums[:, 0], 0.6, 4), ui.reverb(drums[:, 1], 0.6, 5)], axis=1) * 0.1
+        groove = groove_from <= t0 < groove_to
+        if pos == 0:
+            length = 4 * BEAT + 0.5
+            tt = np.arange(int(length * SR)) / SR
+            pad = sum(np.sin(2 * np.pi * ui.hz(m) * tt * (1 + d)) for m in ch for d in (-0.0018, 0.0018))
+            pad *= np.minimum(1, tt / 0.3) * np.minimum(1, np.maximum(0, (length - tt) / 0.4))
+            ui.place(music, t0, (pad * 0.009).astype(np.float32))
+        for k in range(2):
+            idx = [0, 2, 1, 3, 2, 1, 3, 2][(beat * 2 + k) % 8]
+            ui.place(music, t0 + k * BEAT / 2, ui.tone_pluck(ch[idx] + 12, 0.45, 0.04), 1.0, 0.35 if k else -0.35)
+        if groove:
+            ui.place(drums, t0, ui.kick() * 0.32)
+            if pos in (1, 3):
+                ui.place(drums, t0, ui.clap(beat) * 0.09, 1.0, 0.05)
+            ui.place(drums, t0 + BEAT / 2, ui.hat(beat, 0.14, 20) * 0.03, 1.0, -0.25)
+            for k in range(2):
+                ui.place(drums, t0 + k * BEAT / 2 + (0.015 if k else 0), ui.hat(beat * 2 + k) * (0.024 if k else 0.014), 1.0, 0.3)
+            length = BEAT * 0.42
+            tt = np.arange(int(length * SR)) / SR
+            s = np.sin(2 * np.pi * ui.hz(roots[bar % 4]) * tt) * (1 - np.exp(-tt * 300)) * np.minimum(1, (length - tt) / 0.03)
+            ui.place(music, t0 + BEAT / 2, (s * 0.13).astype(np.float32))
+    duck = np.ones(n, np.float32)
+    for beat in range(beats):
+        t0 = beat * BEAT
+        if groove_from <= t0 < groove_to:
+            s0 = int(t0 * SR)
+            seg = np.arange(min(n - s0, int(0.3 * SR))) / SR
+            duck[s0:s0 + len(seg)] = np.minimum(duck[s0:s0 + len(seg)], 1 - 0.4 * np.exp(-seg / 0.09))
+    music = music * 0.85 + np.stack([ui.reverb(music[:, 0], 1.8, 7), ui.reverb(music[:, 1], 1.8, 8)], axis=1) * 0.3
+    music *= duck[:, None]
+    drums = drums + np.stack([ui.reverb(drums[:, 0], 0.5, 4), ui.reverb(drums[:, 1], 0.5, 5)], axis=1) * 0.08
     for tc in CLICKS:
-        ui.place(fx, tc, ui.click(2200), 0.16)
+        ui.place(fx, to_film(tc), ui.click(2200), 0.15)
     for key, events in SLIDES_T.items():
-        for start, a, b, d in events:
-            ui.place(fx, start - 0.04, ui.swish(int(start * 10), 0.55), 0.26, -0.4 if key == "L" else 0.4)
-    ui.place(fx, OV_OPEN - 0.05, ui.swish(91, 0.75), 0.24)
-    ui.place(fx, OV_CLOSE - 0.05, ui.swish(92, 0.6), 0.2)
+        for start, a, bb, d in events:
+            ui.place(fx, to_film(start) - 0.03, ui.swish(int(start * 10), 0.4), 0.24, -0.4 if key == "L" else 0.4)
+    ui.place(fx, to_film(OV_OPEN) - 0.03, ui.swish(91, 0.5), 0.22)
+    ui.place(fx, to_film(OV_CLOSE) - 0.03, ui.swish(92, 0.4), 0.18)
     for tk in (TILE_DRAG[1], KEYPRESS):
-        ui.place(fx, tk, ui.click(), 0.1)
+        ui.place(fx, to_film(tk), ui.click(), 0.1)
     for start, end, *_ in CHAPTERS:
-        ui.place(fx, start - 0.15, ui.swish(int(start * 7), 0.5), 0.12)
+        ui.place(fx, to_film(start) - 0.3, ui.swish(int(start * 7), 0.4), 0.16)
+    for at in (to_film(4.0), to_film(74.4)):
+        tt = np.arange(int(1.2 * SR)) / SR
+        boom = np.sin(2 * np.pi * np.cumsum(44 + 60 * np.exp(-tt * 9)) / SR) * np.exp(-tt * 3.5)
+        ui.place(fx, at, (boom * 0.3).astype(np.float32))
     mix = (music + drums + fx)[: int(DURATION * SR)]
     t = np.arange(len(mix)) / SR
-    mix *= (np.minimum(1, t / 0.8) * np.minimum(1, (DURATION - t) / 1.8))[:, None]
-    return ui.master(mix, target_rms_db=-18.0)
+    mix *= (np.minimum(1, t / 0.4) * np.minimum(1, (DURATION - t) / 1.2))[:, None]
+    return ui.master(mix, target_rms_db=-16.5)
 
 
 if __name__ == "__main__":
     if "--preview" in sys.argv:
-        times = [float(a) for a in sys.argv[2:]] or [2.0, 9.0, 15.8, 23.6, 28.4, 32.6, 36.6, 45.2, 57.0, 65.6, 71.6, 77.0]
+        times = [float(a) for a in sys.argv[2:]] or [1.4, 4.0, 7.6, 10.5, 14.5, 17.6, 21.5, 27.0, 35.5, 42.0, 45.5, 49.5]
         for tt in times:
             render(tt).save(HERE / ("tut-preview-%04.1f.png" % tt))
     else:
@@ -795,5 +844,5 @@ if __name__ == "__main__":
             (OUT / "SplitDesk-setup-tutorial.mp4", (W, H), 18, 192000),
             (OUT / "SplitDesk-setup-tutorial-720p.mp4", (1280, 720), 26, 128000),
         ])
-        render(23.6).save(OUT / "SplitDesk-setup-tutorial-poster.png")
+        render(to_film(23.6)).save(OUT / "SplitDesk-setup-tutorial-poster.png")
         print("done")

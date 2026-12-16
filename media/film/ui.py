@@ -1048,3 +1048,106 @@ def encode(render, duration, audio, outputs):
         for p in a.encode():
             c.mux(p)
         c.close()
+
+
+# ================================================================================ modern motion helpers
+def spring_out(t, overshoot=1.0):
+    """Fast spring with a small overshoot (for pops)."""
+    t = clamp(t)
+    if t >= 1:
+        return 1.0
+    return 1 - math.exp(-7.5 * t) * math.cos(7.5 * t * (0.55 + 0.25 * overshoot))
+
+
+def ease_in(t, p=3):
+    return clamp(t) ** p
+
+
+def kinetic(frame, text, px, cx, cy, t_in, t_out=None, weight=650, color=INK, stagger=0.055, dur=0.5,
+            anchor="center", highlight=None, highlight_color=ACCENT):
+    """Words rise into place from behind an invisible baseline (mask reveal), one after another;
+    on exit they continue upwards and disappear. Returns the line width."""
+    words = text.split(" ")
+    imgs = [text_img(w, px, weight, highlight_color if highlight and w.strip(".,!?") in highlight else color) for w in words]
+    space = px * 0.26
+    total = sum(i.width for i in imgs) + space * (len(imgs) - 1)
+    x = cx - total / 2 if anchor == "center" else cx
+    for i, img in enumerate(imgs):
+        w, h = img.size
+        top = int(round(cy - h / 2))
+        li = t_in - i * stagger
+        if li <= 0:
+            x += w + space
+            continue
+        p = spring(li / dur)
+        dy = int(round((1 - p) * h))
+        crop = None
+        if dy < h:
+            crop = img.crop((0, 0, w, h - dy))
+            ypos = top + dy
+        if t_out is not None and t_out > 0:
+            lo = t_out - i * stagger * 0.6
+            if lo > 0:
+                q = ease_in(lo / 0.32, 2)
+                cut = int(round(q * h))
+                if cut >= h:
+                    crop = None
+                elif crop is not None:
+                    crop = img.crop((0, cut, w, h))
+                    ypos = top
+        if crop is not None and crop.height > 0:
+            frame.alpha_composite(crop, (int(round(x)), ypos))
+        x += w + space
+    return total
+
+
+def letters(frame, text, px, cx, cy, t_in, weight=700, color=INK, stagger=0.035, dur=0.55):
+    """Letter-by-letter mask reveal (for the wordmark)."""
+    f = vfont(px, weight)
+    tracking = -0.025 * px
+    widths = [f.getlength(c) + tracking for c in text]
+    total = sum(widths)
+    x = cx - total / 2
+    for i, c in enumerate(text):
+        img = text_img(c, px, weight, color, tracking=0)
+        li = t_in - i * stagger
+        if li > 0:
+            p = spring(li / dur)
+            dy = int(round((1 - p) * img.height))
+            if dy < img.height:
+                frame.alpha_composite(img.crop((0, 0, img.width, img.height - dy)), (int(round(x + widths[i] / 2 - img.width / 2)), int(round(cy - img.height / 2 + dy))))
+        x += widths[i]
+
+
+def push(a, b, u, direction=(-1, 0), blur_samples=6):
+    """Motion-blurred push transition from frame a to frame b (u = 0..1)."""
+    e = smoother(u)
+    vel = 30 * e * (1 - e)              # proportional to the speed of the move
+    dxu, dyu = direction
+    acc = None
+    n = blur_samples if vel > 0.6 else 1
+    for k in range(n):
+        ek = clamp(e + (k / max(1, n - 1) - 0.5) * 0.045) if n > 1 else e
+        ox, oy = int(round(dxu * ek * W)), int(round(dyu * ek * H))
+        canvas = Image.new("RGB", (W, H))
+        canvas.paste(a, (ox, oy))
+        canvas.paste(b, (int(round(ox - dxu * W)), int(round(oy - dyu * H))))
+        arr = np.asarray(canvas, np.float32)
+        acc = arr if acc is None else acc + arr
+    return Image.fromarray((acc / n).astype(np.uint8), "RGB")
+
+
+def zoom_through(a, b, u):
+    """A scales up and dissolves into b, which settles from slightly small."""
+    e = smoother(u)
+    sa = 1 + 0.10 * e
+    sb = 0.94 + 0.06 * e
+    def scaled(img, s):
+        big = img.resize((int(W * s), int(H * s)), Image.BILINEAR)
+        if s >= 1:
+            x0, y0 = (big.width - W) // 2, (big.height - H) // 2
+            return big.crop((x0, y0, x0 + W, y0 + H))
+        canvas = Image.new("RGB", (W, H), img.getpixel((2, 2)))
+        canvas.paste(big, ((W - big.width) // 2, (H - big.height) // 2))
+        return canvas
+    return Image.blend(scaled(a, sa), scaled(b, sb), e)

@@ -42,7 +42,7 @@ swipes or keyboard shortcuts, with smooth macOS-style animations.
 2. Run it and keep the default options.
 3. Look for the SplitDesk icon next to the clock.
 
-Prefer to watch? The [80-second setup tutorial](media/SplitDesk-setup-tutorial-720p.mp4) walks through
+Prefer to watch? The [50-second setup tutorial](media/SplitDesk-setup-tutorial-720p.mp4) walks through
 every step. The [setup guide](SETUP-GUIDE.md) covers everything else: Windows warnings for new apps,
 touchpad setup, settings, troubleshooting and uninstalling.
 

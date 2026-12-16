@@ -6,7 +6,7 @@ SplitDesk gives **every display its own virtual desktops** on Windows 10 and 11,
 Swipe on one screen and only that screen changes; the other one stays put.
 
 This guide takes about **5 minutes**. Prefer to watch? The
-[80-second setup tutorial](media/SplitDesk-setup-tutorial-720p.mp4) shows every step.
+[50-second setup tutorial](media/SplitDesk-setup-tutorial-720p.mp4) shows every step.
 
 ---
 
