@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SplitDesk: Windows vs SplitDesk (24-second clip)</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/rig.css">
+  <style>
+    :root { --font: "Segoe UI Variable Display", "Segoe UI", -apple-system, system-ui, sans-serif; --accent: #0a6cff; --accent2: #7b5cff; --ink: #1d1d1f; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #e9ebf0; overflow: hidden; }
+    body { display: grid; place-items: center; font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    #stage {
+      position: relative; width: 1920px; height: 1080px; overflow: hidden; flex: none; transform-origin: 50% 50%;
+      background: radial-gradient(42% 50% at 18% 12%, rgba(10, 108, 255, .13), transparent 70%), radial-gradient(40% 46% at 84% 16%, rgba(123, 92, 255, .13), transparent 70%), linear-gradient(180deg, #f7f8fb, #eceef3);
+    }
+    body.capture #stage { transform: none !important; }
+    .grad { background: linear-gradient(100deg, var(--accent) 10%, var(--accent2) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .k { display: block; }
+    .k .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .02em .12em; margin-bottom: -.12em; }
+    .k .w > span { display: inline-block; will-change: transform; }
+    .title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 760; letter-spacing: -.04em; line-height: 1.02; font-size: 150px; }
+    .head { position: absolute; left: 0; right: 0; top: 140px; text-align: center; }
+    .head .h { position: absolute; left: 0; right: 0; font-size: 88px; font-weight: 740; letter-spacing: -.03em; line-height: 1.08; }
+    .head .s { position: absolute; left: 0; right: 0; top: 116px; font-size: 46px; font-weight: 600; letter-spacing: -.01em; }
+    .s.bad { color: #e5484d; }
+    .s.good { color: #12a150; }
+    .chip {
+      position: absolute; left: 50%; top: 46px; transform: translateX(-50%); height: 64px; padding: 0 30px; border-radius: 99px;
+      display: flex; align-items: center; gap: 14px; font-size: 31px; font-weight: 650; white-space: nowrap;
+    }
+    .chip.chip-w { background: #fff; color: #424245; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 24px -14px rgba(0, 0, 0, .3); }
+    .chip.chip-w i { width: 26px; height: 26px; background: linear-gradient(90deg, transparent 45%, #fff 45% 55%, transparent 55%), linear-gradient(transparent 45%, #fff 45% 55%, transparent 55%), linear-gradient(135deg, #40a6ff, #0063d6); border-radius: 3px; }
+    .chip.chip-s { background: linear-gradient(100deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 14px 30px -14px rgba(10, 108, 255, .8); }
+    .chip.chip-s img { width: 36px; height: 36px; filter: brightness(10); }
+    .track { position: absolute; left: 0; top: 330px; width: 3840px; height: 750px; display: flex; will-change: transform; }
+    .slot { width: 1920px; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 52px; }
+    .slot .rig { width: 1580px; }
+    .slot .fake-cursor { width: 38px; height: 52px; background-size: contain; }
+    .slot .screen { cursor: default; }
+    .endcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .endcard .logo { width: 170px; height: 170px; margin-bottom: 26px; }
+    .endcard .name { font-size: 150px; font-weight: 770; letter-spacing: -.045em; line-height: 1; }
+    .endcard .tag { margin-top: 26px; font-size: 44px; font-weight: 600; color: #515154; }
+    .endcard .url { margin-top: 44px; height: 76px; padding: 0 38px; border-radius: 99px; display: inline-flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 650; color: #fff; background: #1d1d1f; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .5); }
+    .endcard .url svg { width: 36px; height: 36px; }
+    .endcard .meta { margin-top: 22px; font-size: 28px; color: #86868b; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="title" id="title">
+      <span class="k" id="t1">Two screens.</span>
+      <span class="k grad" id="t2">One swipe.</span>
+    </div>
+
+    <div class="chip chip-w" id="chip-win"><i></i>Windows 11, built in</div>
+    <div class="chip chip-s" id="chip-sd"><img src="assets/logo.svg" alt="">With SplitDesk</div>
+
+    <div class="head">
+      <div class="h k" id="h1">Swipe one screen on Windows…</div>
+      <div class="h k" id="h2">…and <span class="grad">both</span> screens switch.</div>
+      <div class="s k bad" id="s2">Your video call just vanished.</div>
+      <div class="h k" id="h3">Now swipe with SplitDesk…</div>
+      <div class="h k" id="h4">…and <span class="grad">only that one</span> moves.</div>
+      <div class="s k good" id="s4">Your call stays right where it was.</div>
+      <div class="h k" id="h5">Every display. <span class="grad">Its own desktops.</span></div>
+      <div class="h k" id="h6">Swipe up to see them all.</div>
+    </div>
+
+    <div class="track" id="track">
+      <div class="slot"><div id="rig-win"></div></div>
+      <div class="slot"><div id="rig-sd"></div></div>
+    </div>
+
+    <div class="endcard" id="end">
+      <img class="logo" id="e-logo" src="assets/logo.svg" alt="">
+      <div class="name k" id="e-name">SplitDesk</div>
+      <div class="tag k" id="e-tag">Every display gets its own desktops.</div>
+      <div class="url" id="e-url">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        github.com/ChandanYdv0402/SplitDesk
+      </div>
+      <div class="meta" id="e-meta">Free &amp; open source · Windows 10 &amp; 11</div>
+    </div>
+  </div>
+  <script src="assets/desks.js"></script>
+  <script src="assets/clip.js"></script>
+</body>
+</html>

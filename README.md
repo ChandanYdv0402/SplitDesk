@@ -10,7 +10,9 @@
 </p>
 
 <p align="center">
+  <a href="https://chandanydv0402.github.io/SplitDesk/"><b>Website &amp; live demo</b></a> &nbsp;·&nbsp;
   <a href="media/SplitDesk-film-720p.mp4">Watch the film</a> &nbsp;·&nbsp;
+  <a href="media/SplitDesk-vs-Windows-720p.mp4">Windows vs SplitDesk (24 s)</a> &nbsp;·&nbsp;
   <a href="media/SplitDesk-setup-tutorial-720p.mp4">Setup tutorial (video)</a> &nbsp;·&nbsp;
   <a href="SETUP-GUIDE.md">Setup guide</a> &nbsp;·&nbsp;
   <a href="https://github.com/ChandanYdv0402/SplitDesk/releases">Download</a>
@@ -81,6 +83,7 @@ See [SHIPPING.md](SHIPPING.md) for code signing and the release checklist.
 | `SplitDesk.Gestures.cs` | Touchpad swipe setup and restore |
 | `Setup.cs` | Installer and uninstaller |
 | `media/film/` | Renders the product film and the setup tutorial (Python, Pillow, numpy, PyAV) |
+| `docs/` | The website (GitHub Pages) with the live interactive demo; `docs/clip.html` is the comparison clip |
 
 ## How it works
 

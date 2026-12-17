@@ -12,6 +12,7 @@ Uninstall-SplitDesk.ps1
 media/*.mp4
 !media/SplitDesk-film-720p.mp4
 !media/SplitDesk-setup-tutorial-720p.mp4
+!media/SplitDesk-vs-Windows-720p.mp4
 media/*preview*.png
 media/*contact-sheet*.png
 media/SplitDesk-poster.png
